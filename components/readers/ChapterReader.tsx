@@ -208,7 +208,7 @@ function buildChapterHtml(
     "window.addEventListener('load', function() { restoreProgress(" + (chapters[0]?.index ?? 0) + ", 0); });",
     "setTimeout(function() { restoreProgress(" + (chapters[0]?.index ?? 0) + ", 0); }, 250);",
     "document.body.addEventListener('click', function() { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'TOGGLE_CONTROLS' })); });",
-    "window.__initialTheme = '" + themeName + "'; __setTheme(__initialTheme);",
+    "window.__initialTheme = '" + themeName + "'; __setTheme(" + JSON.stringify(initialTheme.background) + ", " + JSON.stringify(initialTheme.text) + ", " + JSON.stringify(themeName) + ");",
     "</script>",
     "</body>",
     "</html>",
@@ -410,17 +410,18 @@ export function ChapterReader({
     };
   }, [colors.surface.lightCream, controlsVisible, themeColors.background]);
 
-  useEffect(() => {
+  // The reader HTML is rebuilt without theme/font-size deps and injected JS can be lost before
+  // the document loads, so styles are re-applied on preference changes and on every document load.
+  const applyReaderStyles = useCallback(() => {
     webViewRef.current?.injectJavaScript(
-      `window.__setTheme && window.__setTheme(${JSON.stringify(themeColors.background)}, ${JSON.stringify(themeColors.text)}, ${JSON.stringify(readerTheme)}); true;`,
+      `window.__setTheme && window.__setTheme(${JSON.stringify(themeColors.background)}, ${JSON.stringify(themeColors.text)}, ${JSON.stringify(readerTheme)});` +
+        `window.__setFontSize && window.__setFontSize(${fontSize}); true;`,
     );
-  }, [themeColors]);
+  }, [fontSize, readerTheme, themeColors]);
 
   useEffect(() => {
-    webViewRef.current?.injectJavaScript(
-      `window.__setFontSize && window.__setFontSize(${fontSize}); true;`,
-    );
-  }, [fontSize]);
+    applyReaderStyles();
+  }, [applyReaderStyles]);
 
   useEffect(() => {
     sessionMinProgress.current = Math.min(sessionMinProgress.current, currentProgress);
@@ -659,8 +660,8 @@ export function ChapterReader({
   if (error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: themeColors.background }}>
-        <Text style={{ color: colors.text.primary, fontSize: typography.size.lg, fontWeight: typography.weight.bold, marginBottom: 8 }}>Failed to load reader</Text>
-        <Text style={{ color: colors.text.tertiary, fontSize: typography.size.base, textAlign: "center", marginBottom: 16 }}>{error}</Text>
+        <Text style={{ color: themeColors.text, fontSize: typography.size.lg, fontWeight: typography.weight.bold, marginBottom: 8 }}>Failed to load reader</Text>
+        <Text style={{ color: themeColors.text, opacity: 0.75, fontSize: typography.size.base, textAlign: "center", marginBottom: 16 }}>{error}</Text>
       </View>
     );
   }
@@ -805,7 +806,7 @@ export function ChapterReader({
           ref={webViewRef}
           source={webViewSource}
           onMessage={handleMessage}
-          onLoadEnd={restoreProgress}
+          onLoadEnd={() => { applyReaderStyles(); restoreProgress(); }}
           onError={() => setIsLoading(false)}
           style={{ flex: 1, backgroundColor: themeColors.background }}
         />
@@ -813,8 +814,8 @@ export function ChapterReader({
 
       {isLoading && (
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: themeColors.background }}>
-          <ActivityIndicator size="large" color={colors.primary.sageGreen} />
-          <Text style={{ color: colors.text.tertiary, fontSize: typography.size.base, marginTop: 12 }}>Loading chapter...</Text>
+          <ActivityIndicator size="large" color={themeColors.text} />
+          <Text style={{ color: themeColors.text, opacity: 0.75, fontSize: typography.size.base, marginTop: 12 }}>Loading chapter...</Text>
         </View>
       )}
 
