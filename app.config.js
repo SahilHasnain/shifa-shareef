@@ -18,14 +18,14 @@ const getAppName = () => {
   if (IS_PREVIEW) {
     return "Shifa Shareef (Preview)";
   }
-  return "Asshifa";
+  return "Shifa Shareef";
 };
 
 export default {
   expo: {
     name: getAppName(),
     slug: "shifa-shareef",
-    version: "1.0.0",
+    version: "2.0.0",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: "shifashareef",
