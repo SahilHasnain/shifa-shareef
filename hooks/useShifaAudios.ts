@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   fetchShifaAudioTracks,
-  fetchStaticFallbackTracks,
   loadCachedAudioTracks,
   saveCachedAudioTracks,
   type ShifaAudioTrack,
@@ -11,7 +10,7 @@ import {
 const DEFAULT_ERROR_MESSAGE =
   "Unable to load audio right now. Please check your internet and try again.";
 
-export function useShifaAudios(limit: number = 120) {
+export function useShifaAudios() {
   const [tracks, setTracks] = useState<ShifaAudioTrack[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -22,18 +21,11 @@ export function useShifaAudios(limit: number = 120) {
     let cancelled = false;
 
     async function init() {
-      // 1. Serve cached data first — avoids a DB read on every open
       const cached = await loadCachedAudioTracks();
       if (cancelled) return;
-      if (cached) {
-        hasDataRef.current = true;
-        setTracks(cached);
-        setIsLoading(false);
-      }
 
-      // 2. Fetch fresh data in background
       try {
-        const fresh = await fetchShifaAudioTracks(limit);
+        const fresh = await fetchShifaAudioTracks();
         if (cancelled) return;
         hasDataRef.current = true;
         setTracks(fresh);
@@ -41,19 +33,11 @@ export function useShifaAudios(limit: number = 120) {
         void saveCachedAudioTracks(fresh);
       } catch {
         if (cancelled) return;
-
-        // 3. Static fallback — try CDN-hosted export when Appwrite fails
-        if (!hasDataRef.current) {
-          const fallback = await fetchStaticFallbackTracks();
-          if (cancelled) return;
-          if (fallback) {
-            hasDataRef.current = true;
-            setTracks(fallback);
-            setError(null);
-            void saveCachedAudioTracks(fallback);
-          } else {
-            setError(DEFAULT_ERROR_MESSAGE);
-          }
+        if (cached) {
+          hasDataRef.current = true;
+          setTracks(cached);
+        } else {
+          setError(DEFAULT_ERROR_MESSAGE);
         }
       } finally {
         if (!cancelled) {
@@ -67,30 +51,24 @@ export function useShifaAudios(limit: number = 120) {
     return () => {
       cancelled = true;
     };
-  }, [limit]);
+  }, []);
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
     setError(null);
     try {
-      const fresh = await fetchShifaAudioTracks(limit);
+      const fresh = await fetchShifaAudioTracks();
       hasDataRef.current = true;
       setTracks(fresh);
       void saveCachedAudioTracks(fresh);
     } catch {
-      // Try static fallback on refresh error
-      const fallback = await fetchStaticFallbackTracks();
-      if (fallback) {
-        hasDataRef.current = true;
-        setTracks(fallback);
-        void saveCachedAudioTracks(fallback);
-      } else {
+      if (!hasDataRef.current) {
         setError(DEFAULT_ERROR_MESSAGE);
       }
     } finally {
       setIsRefreshing(false);
     }
-  }, [limit]);
+  }, []);
 
   return {
     tracks,

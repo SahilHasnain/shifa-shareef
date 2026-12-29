@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File, Paths, Directory } from "expo-file-system";
 
-import { getShifaAudioFileUrl, type ShifaAudioTrack } from "./shifa-audio-service";
+import type { ShifaAudioTrack } from "./shifa-audio-service";
 
 const DOWNLOADS_META_KEY = "shifa-shareef:audio-downloads";
 
@@ -57,7 +57,7 @@ export async function downloadTrack(
   track: ShifaAudioTrack,
   _onProgress?: (fraction: number) => void,
 ): Promise<string | null> {
-  const remoteUrl = getShifaAudioFileUrl(track.audioFileId);
+  const remoteUrl = track.audioUrl;
   const dir = getAudioDir();
   dir.create({ intermediates: true, idempotent: true });
   const dest = new File(dir, track.id);

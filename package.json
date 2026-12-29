@@ -30,7 +30,6 @@
     "@expo-google-fonts/noto-nastaliq-urdu": "^0.4.2",
     "@expo/vector-icons": "^15.0.3",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "appwrite": "^21.5.0",
     "deprecated-react-native-prop-types": "^2.3.0",
     "expo": "~57.0.24",
     "expo-asset": "~57.0.18",

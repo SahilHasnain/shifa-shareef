@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { useFonts, NotoNastaliqUrdu_400Regular } from "@expo-google-fonts/noto-nastaliq-urdu";
 
+import { AudioPlayerProvider } from "../components/AudioPlayerProvider";
+import MiniAudioPlayer from "../components/MiniAudioPlayer";
 import { appThemes } from "../constants/theme";
 import { AppThemeProvider, useAppTheme } from "../hooks/useAppTheme";
 import { useMultiVolumeMigration } from "../hooks/useMultiVolumeMigration";
@@ -105,7 +107,10 @@ export default function RootLayout() {
         onError={handleSqliteError}
       >
         <AppThemeProvider>
-          <ThemedRootLayout />
+          <AudioPlayerProvider>
+            <ThemedRootLayout />
+            <MiniAudioPlayer />
+          </AudioPlayerProvider>
         </AppThemeProvider>
         <SqliteReadyNotifier onReady={handleDbReady} />
       </SQLiteProvider>

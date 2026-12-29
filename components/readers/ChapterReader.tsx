@@ -880,29 +880,37 @@ export function ChapterReader({
                 const isActive = item.chapterIndex === chapterIndex;
 
                 return (
-                  <Pressable
+                  <View
                     key={`${item.src}-${index}`}
-                    onPress={() => goToChapter(item.chapterIndex, 0)}
-                    style={({ pressed }) => ({
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 12,
+                    style={{
                       borderRadius: 18,
-                      backgroundColor: isActive ? colors.primary.deepGreen : "transparent",
-                      paddingLeft: 12 + Math.min(item.level, 3) * 16,
-                      paddingRight: 12,
-                      paddingVertical: 9,
-                      opacity: pressed ? 0.78 : 1,
-                    })}
+                      backgroundColor: isActive ? colors.primary.deepGreen : colors.secondary.mutedGold,
+                      padding: 3,
+                      marginBottom: 8,
+                    }}
                   >
-                    <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: isActive ? colors.secondary.lightGold : "rgba(23,61,49,0.08)" }}>
-                      <Text style={{ color: isActive ? colors.primary.deepGreen : colors.text.tertiary, fontSize: typography.size.xs, fontWeight: typography.weight.bold }}>{index + 1}</Text>
-                    </View>
-                    <Text style={{ flex: 1, color: isActive ? colors.text.onPrimary : colors.text.primary, fontSize: typography.size.base, lineHeight: language.id === "urdu" ? 36 : 21, fontFamily: language.id === "urdu" ? "NotoNastaliqUrdu_400Regular" : undefined, fontWeight: isActive ? typography.weight.bold : typography.weight.semibold, textAlign: language.id === "urdu" ? "right" : "left" }} numberOfLines={2}>
-                      {item.label}
-                    </Text>
-                    {isActive ? <Ionicons name="checkmark" size={18} color={colors.secondary.lightGold} /> : null}
-                  </Pressable>
+                    <Pressable
+                      onPress={() => goToChapter(item.chapterIndex, 0)}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 12,
+                        borderRadius: 14,
+                        backgroundColor: isActive ? colors.primary.deepGreen : colors.surface.warmIvory,
+                        paddingLeft: 12 + Math.min(item.level, 3) * 16,
+                        paddingRight: 12,
+                        paddingVertical: 9,
+                      }}
+                    >
+                      <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: isActive ? colors.secondary.lightGold : "rgba(23,61,49,0.08)" }}>
+                        <Text style={{ color: isActive ? colors.primary.deepGreen : colors.text.tertiary, fontSize: typography.size.xs, fontWeight: typography.weight.bold }}>{index + 1}</Text>
+                      </View>
+                      <Text style={{ flex: 1, color: isActive ? colors.text.onPrimary : colors.text.primary, fontSize: typography.size.base, lineHeight: language.id === "urdu" ? 36 : 21, fontFamily: language.id === "urdu" ? "NotoNastaliqUrdu_400Regular" : undefined, fontWeight: isActive ? typography.weight.bold : typography.weight.semibold, textAlign: language.id === "urdu" ? "right" : "left" }} numberOfLines={2}>
+                        {item.label}
+                      </Text>
+                      {isActive ? <Ionicons name="checkmark" size={18} color={colors.secondary.lightGold} /> : null}
+                    </Pressable>
+                  </View>
                 );
               })}
             </ScrollView>

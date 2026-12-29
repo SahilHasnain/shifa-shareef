@@ -82,6 +82,8 @@ export default {
       [
         "expo-audio",
         {
+          enableBackgroundPlayback: true,
+          enableBackgroundRecording: false,
           microphonePermission:
             "Allow $(PRODUCT_NAME) to access your microphone for audio features.",
         },
